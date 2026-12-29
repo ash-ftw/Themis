@@ -23,12 +23,27 @@ class FixedWindowRateLimiter:
         self.limit = limit
         self.window_seconds = window_seconds
         self._hits: dict[str, deque[float]] = {}
+        self._last_sweep: float | None = None
+
+    def _sweep(self, timestamp: float) -> None:
+        cutoff = timestamp - self.window_seconds
+        expired_keys: list[str] = []
+        for key, hits in self._hits.items():
+            while hits and hits[0] <= cutoff:
+                hits.popleft()
+            if not hits:
+                expired_keys.append(key)
+        for key in expired_keys:
+            del self._hits[key]
 
     def check(self, key: str, now: float | None = None) -> RateLimitDecision:
         if self.limit <= 0:
             return RateLimitDecision(allowed=True, retry_after_seconds=0)
 
         timestamp = monotonic() if now is None else now
+        if self._last_sweep is None or timestamp - self._last_sweep >= self.window_seconds:
+            self._sweep(timestamp)
+            self._last_sweep = timestamp
         hits = self._hits.setdefault(key, deque())
         cutoff = timestamp - self.window_seconds
 
