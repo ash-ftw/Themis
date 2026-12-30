@@ -52,9 +52,10 @@ def run_document_ocr(document_id: str) -> dict[str, str]:
 def _extract_ocr_text(document: Document) -> str | None:
     """Attempt OCR extraction using pytesseract or document metadata text fallbacks."""
     try:
+        import io
+
         import pytesseract
         from PIL import Image
-        import io
 
         # If object bytes can be fetched or parsed from metadata/storage
         if document.metadata_json.get("raw_bytes"):

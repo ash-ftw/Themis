@@ -1,4 +1,5 @@
 from uuid import UUID
+
 from app.core.database import SessionLocal
 from app.models.case import Case, Hearing
 from app.services.notifications import create_notification
@@ -19,7 +20,11 @@ def send_hearing_reminder(hearing_id: str, reminder_key: str) -> dict[str, str]:
 
         case = db.get(Case, hearing.case_id)
         if case is None:
-            return {"hearing_id": hearing_id, "reminder_key": reminder_key, "status": "case_not_found"}
+            return {
+                "hearing_id": hearing_id,
+                "reminder_key": reminder_key,
+                "status": "case_not_found",
+            }
 
         # Create notification for citizen
         create_notification(
