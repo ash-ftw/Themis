@@ -58,8 +58,8 @@ def _extract_ocr_text(document: Document) -> str | None:
         from PIL import Image
 
         # If object bytes can be fetched or parsed from metadata/storage
-        if document.metadata_json.get("raw_bytes"):
-            raw_data = document.metadata_json["raw_bytes"]
+        raw_data = document.metadata_json.get("raw_bytes")
+        if isinstance(raw_data, bytes) and raw_data:
             image = Image.open(io.BytesIO(raw_data))
             return str(pytesseract.image_to_string(image))
     except Exception:
