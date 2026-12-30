@@ -1,6 +1,6 @@
 import smtplib
-from email.message import EmailMessage
 from datetime import UTC, datetime
+from email.message import EmailMessage
 from uuid import UUID
 
 from app.core.config import get_settings
